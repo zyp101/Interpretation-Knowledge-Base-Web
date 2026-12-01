@@ -70,8 +70,8 @@ function buildIndex() {
 }
 
 function getEntries(code, season) {
+  // 必须严格按季节取数：entriesByCounty 含全部季节，仅用于遍历县码集合
   const s = season || state.season;
-  if (s === state.season) return state.entriesByCounty.get(code) || [];
   return (state.kbBySeason[s] || {})[code] || [];
 }
 
@@ -98,6 +98,8 @@ function bindUI() {
   $('crop-search').addEventListener('input', e => { state.search = e.target.value.trim(); updateSidebar(); });
   $('btn-back').addEventListener('click', goBack);
   $('btn-reset').addEventListener('click', () => drillTo('province'));
+  // 初始化作物下拉（此前遗漏，导致筛选框始终为空）
+  $('crop-select').innerHTML = cropOptions();
 }
 
 function cropOptions() {
@@ -270,15 +272,23 @@ function provinceSummary() {
     (e.crops || [e.crop]).forEach(c => c && d.crops.add(c));
   }
   const rows = [...provMap.entries()].sort((a, b) => b[1].n - a[1].n);
-  const cards = rows.map(([p, d]) =>
-    '<button class="prov-row" data-prov="' + esc(p) + '"><b>' + esc(p) + '</b>' +
-    '<span>' + d.n + ' 条 · ' + d.counties.size + ' 县 · ' + d.crops.size + ' 作物</span></button>').join('');
+  const cards = rows.map(([p, d]) => {
+    // 用县码前2位作为省代码，避免省名后缀（省/自治区/市）匹配失败
+    const first = d.counties.values().next().value || '';
+    const pcode = first.slice(0, 2) + '0000';
+    return '<button class="prov-row" data-prov="' + esc(p) + '" data-provcode="' + pcode + '"><b>' + esc(p) + '</b>' +
+      '<span>' + d.n + ' 条 · ' + d.counties.size + ' 县 · ' + d.crops.size + ' 作物</span></button>';
+  }).join('');
   return '<div class="sumtitle">全国汇总 · ' + state.season + ' · ' + all.length + ' 条</div>' +
     '<div class="hint">点击地图省份，或点击下方省份下钻</div>' +
     (cards || '<div class="empty">当前筛选条件下暂无数据</div>');
 }
 
 function citySummary() {
+  // 按需加载县 geojson 以显示县名（加载完成后刷新面板）
+  if (!state.geoCache.county) {
+    geo('county').then(() => { if (state.level === 'city') updateSidebar(); }).catch(() => {});
+  }
   // 按县代码前 2 位匹配当前省，避免省名后缀（省/市/自治区）差异
   const p2 = state.currentProv ? state.currentProv.slice(0, 2) : '';
   const provName = state.idx.province_name[p2] || (state.currentProv ? countyName(state.currentProv) : '');
@@ -298,9 +308,15 @@ function citySummary() {
     '<button class="prov-row" data-city="' + esc(c4) + '00"><b>' + esc(c4) + ' 市</b>' +
     '<span>' + d.n + ' 条 · ' + d.counties.size + ' 县</span></button>').join('');
 
-  // 该市各县列表（下钻到市时）
-  const c4 = state.currentCity ? state.currentCity.slice(0, 4) : '';
-  const countyCodes = state.idx.county_of_city[c4] || [];
+  // 县列表：若已选市则显示该市各县；否则显示全省有数据的县（按条目数排序，最多12个）
+  let countyCodes = [];
+  if (state.currentCity) {
+    countyCodes = state.idx.county_of_city[state.currentCity.slice(0, 4)] || [];
+  } else {
+    const counts = new Map();
+    for (const e of all) counts.set(e.county_code, (counts.get(e.county_code) || 0) + 1);
+    countyCodes = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
+  }
   const countyRows = countyCodes.map(cc => {
     const n = getEntries(cc).length;
     return '<button class="county-row" data-county="' + esc(cc) + '"><span>' + esc(countyName(cc)) + '</span>' +
@@ -308,8 +324,8 @@ function citySummary() {
   }).join('');
 
   return '<div class="sumtitle">' + esc(provName) + ' · 市汇总 · ' + all.length + ' 条</div>' +
-    '<div class="hint">点击地图地市，或选择下方县继续下钻</div>' +
-    (countyRows ? '<div class="subhead">所辖县（' + countyCodes.length + '）</div><div class="grid">' + countyRows + '</div>' : '') +
+    '<div class="hint">' + (state.currentCity ? '点击地图县，或选择下方县查看' : '点击地图地市，或选择下方县继续下钻') + '</div>' +
+    (countyRows ? '<div class="subhead">' + (state.currentCity ? '所辖县' : '数据较多县') + '（' + countyCodes.length + '）</div><div class="grid">' + countyRows + '</div>' : '') +
     (cards ? '<div class="subhead">地市分布</div>' + cards : '<div class="empty">当前筛选条件下暂无数据</div>');
 }
 
@@ -377,15 +393,20 @@ $('knowledge').addEventListener('click', ev => {
   if (b) {
     if (b.dataset.prov) {
       const p = b.dataset.prov;
-      const pcode = (state.idx.provinces.find(z => z.name === p) || {}).code;
+      const pcode = b.dataset.provcode;  // 优先用县码推导的省代码
       const f = state.geoCache.prov.features.find(x =>
-        x.properties.name === p || (pcode && c6(x.properties.gb).slice(0, 2) === pcode));
+        x.properties.name === p || (pcode && c6(x.properties.gb) === pcode));
       if (f && validCode(c6(f.properties.gb))) onAreaClick('province', c6(f.properties.gb), f.properties.name);
+      else if (pcode && validCode(pcode)) onAreaClick('province', pcode, p);
     } else if (b.dataset.city) {
       const code = b.dataset.city;
       onAreaClick('city', code, code.slice(0, 4) + ' 市');
     } else if (b.dataset.county) {
       const code = b.dataset.county;
+      state.level = 'county';
+      document.querySelectorAll('.crumb').forEach(x => x.classList.remove('active'));
+      $('crumb-county').classList.add('active');
+      $('crumb-county').textContent = countyName(code);
       state.currentCounty = code;
       highlightCounty(code);
       updateSidebar();
