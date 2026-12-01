@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全国主要农作物遥感解译知识库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2128;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#2e7d32;--amber:#f9a825;--gray:#bdbdbd;--accent:#58a6ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+header{height:56px;display:flex;align-items:center;gap:18px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--border)}
+header h1{font-size:16px;font-weight:600;white-space:nowrap}
+.seasons{display:flex;gap:8px}
+.season-btn{background:var(--panel2);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:6px 16px;font-size:13px;cursor:pointer}
+.season-btn:hover{border-color:var(--accent)}
+.season-btn.active{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.status{margin-left:auto;font-size:12px;color:var(--muted)}
+.main{display:flex;height:calc(100% - 56px)}
+.left{width:56%;position:relative;border-right:1px solid var(--border)}
+.right{width:44%;display:flex;flex-direction:column;background:var(--panel)}
+#map{width:100%;height:100%;background:#0d1117}
+.crumbs{position:absolute;top:12px;left:12px;z-index:500;display:flex;gap:6px;align-items:center;background:rgba(22,27,34,.92);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px}
+.crumb{color:var(--accent);cursor:pointer}
+.crumb.active{color:var(--text);font-weight:600;cursor:default}
+.navbtns{position:absolute;top:12px;right:12px;z-index:500;display:flex;gap:6px}
+.navbtns button{background:rgba(22,27,34,.92);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}
+.legend{position:absolute;bottom:16px;left:12px;z-index:500;background:rgba(22,27,34,.92);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:11px;line-height:1.9}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.rhead{padding:12px 16px;border-bottom:1px solid var(--border)}
+.rhead h2{font-size:14px;margin-bottom:8px}
+#crop-search{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:7px 10px;font-size:13px}
+#knowledge{flex:1;overflow-y:auto;padding:14px 16px}
+.empty{color:var(--muted);text-align:center;padding:48px 12px;line-height:1.8;font-size:13px}
+.okbar{font-size:12px;color:#8b949e;margin-bottom:12px}
+.notice{background:#3b2f00;border:1px solid #9e6a03;color:#f0d264;border-radius:6px;padding:9px 11px;font-size:12px;margin-bottom:12px;line-height:1.6}
+.card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.crop{font-size:15px;font-weight:600;color:#7ee787}
+.phase{font-size:12px;color:var(--muted)}
+.meta{font-size:11px;color:var(--muted);margin:5px 0 8px}
+.desc{font-size:13px;line-height:1.7;white-space:pre-wrap;color:#c9d1d9}
+.shots{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.shots img{width:132px;height:96px;object-fit:cover;border:1px solid var(--border);border-radius:4px;cursor:zoom-in;background:#000}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;align-items:center;justify-content:center}
+.lightbox img{max-width:90vw;max-height:90vh;object-fit:contain}
+@media(max-width:900px){.left,.right{width:50%}header h1{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>全国主要农作物遥感解译知识库</h1>
+  <div class="seasons">
+    <button class="season-btn" data-season="夏粮">夏粮</button>
+    <button class="season-btn" data-season="早稻">早稻</button>
+    <button class="season-btn active" data-season="秋粮">秋粮</button>
+  </div>
+  <div class="status" id="status">加载中…</div>
+</header>
+<div class="main">
+  <div class="left">
+    <div id="map"></div>
+    <div class="crumbs">
+      <span class="crumb active" id="crumb-province">全国</span><span>›</span>
+      <span class="crumb" id="crumb-city">市</span><span>›</span>
+      <span class="crumb" id="crumb-county">县</span>
+    </div>
+    <div class="navbtns"><button id="btn-back">返回上级</button><button id="btn-reset">全国</button></div>
+    <div class="legend">
+      <div><i style="background:var(--green)"></i>本县有数据</div>
+      <div><i style="background:var(--amber)"></i>接边县有数据</div>
+      <div><i style="background:var(--gray)"></i>暂无数据</div>
+      <div style="margin-top:6px;color:#8b949e;font-size:10px">行政区划边界来源：天地图</div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="rhead"><h2>解译知识</h2><input id="crop-search" placeholder="搜索作物或解译说明"></div>
+    <div id="knowledge"></div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox"><img id="lightbox-img"></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="national/app.js"></script>
+<script>
+document.getElementById('knowledge').addEventListener('click',e=>{
+  if(e.target.tagName==='IMG'){document.getElementById('lightbox-img').src=e.target.src;document.getElementById('lightbox').style.display='flex';}
+});
+document.getElementById('lightbox').addEventListener('click',()=>{document.getElementById('lightbox').style.display='none';});
+</script>
+</body>
+</html>
