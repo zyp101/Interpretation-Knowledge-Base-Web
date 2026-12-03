@@ -1,42 +1,42 @@
-# 安徽省主要农作物遥感解译知识库 · 展示平台（公开）
+# 全国主要农作物遥感解译知识库 · 公开展示平台
 
-> 本仓库**仅用于展示平台界面与功能**，不含真实解译数据。
+> 本仓库仅用于展示平台界面与功能，**不含任何真实解译数据**。
 
-## ⚠ 关于数据
+## 数据声明
 
-- 本公开站点使用**合成示例数据**（明确标注「【示例】」）驱动全部模块，仅作界面与功能演示。
-- **真实解译数据（163 条解译规则 + 物候期 + 区县矢量）存于私有数据库**
-  [`zyp101/Interpretation-Knowledge-Base`](https://github.com/zyp101/Interpretation-Knowledge-Base)，**未在此公开**。
-- 如需完整数据，请向仓库所有者申请私有库访问权限，或将私有库中的 `index.html` 与 `data/` 一并部署到您自己的私有环境。
+- 页面加载的 `national/national_kb.json`、`national/phenology_national.json` 以及 `national/images/demo_*.png` **全部由程序生成**，是合成示例数据。
+- 示例记录不代表任何县的真实作物、时相、解译标志或影像情况；图片为占位示意图，不是卫星影像。
+- 页面顶部有「合成示例模式」横幅持续提示。
+- 真实解译数据保存在私有库 `zyp101/Interpretation-Knowledge-Base`，不通过本公开库或 GitHub Pages 发布。
 
 ## 在线访问
 
-通过 GitHub Pages 访问本仓库的 `index.html` 即可使用全部模块：
+GitHub Pages：`https://zyp101.github.io/Interpretation-Knowledge-Base-Web/`
 
-- 🗺️ **地图**：安徽省区县分布（边界矢量），点击区县查看示例记录
-- 🔍 **知识库检索**：按季别 / 作物 / 县 / 波段筛选 + 全文搜索（示例数据）
-- 🖼️ **影像图版**：7 种作物 × 243 假彩色 / 321 真彩色（AI 生成示意图）
-- 📅 **物候期对照**：36 旬物候阶段时间线（示例物候期）
-- ⚠️ **矛盾检测**：Error / Warn / Info 分级（示例条目）
+公开页面可完整演示：
+
+- 全国 / 省 / 市 / 县四级地图下钻与物候日历联动
+- 按品种筛选、全文搜索
+- 解译卡片、前后期示例图组、物候对照
 
 ## 文件结构
 
+```text
+index.html                        入口页面
+national/index.html               备用入口
+national/app.js                   前端逻辑
+national/leaflet/                 本地化 Leaflet
+national/geo/                     行政区划边界（天地图公开边界）
+national/geo_index.json           下钻索引与邻接关系（不含解译内容）
+national/national_kb.json         合成示例解译记录
+national/phenology_national.json  合成示例物候
+national/images/demo_*.png        程序生成的占位示例图
+data/demo_data.json               旧版安徽演示数据（合成示例）
+docs/schema.md                    字段说明
 ```
-Interpretation-Knowledge-Base-Web/
-├── index.html              # 展示平台（自包含 SPA，嵌入示例数据）
-├── README.md               # 本文件
-├── LICENSE                 # MIT
-├── assets/plates/          # 14 张 AI 生成遥感影像图版（示意，非真实影像）
-├── data/
-│   ├── demo_data.json      # 合成示例数据（明确标注非真实）
-│   └── districts.geojson   # 安徽省区县边界矢量（几何，非解译内容）
-└── docs/schema.md          # 字段字典（与私有库一致）
-```
 
-## 影像图版声明
+行政区划边界来自天地图公开数据；除此之外，示例内容均为合成数据。
 
-图版由 AI 生成（示意图），仅供目视参考与教学演示，**非实际卫星影像**。实际目视核实应使用同期真实卫星影像。
+## 安全说明
 
-## 许可证
-
-[MIT](LICENSE)
+GitHub Pages 是静态托管，**没有登录、验证码或访问控制**。不要将真实解译数据、真实截图或真实物候表放入本仓库；任何放入公开仓库的文件都可被直接下载，即使从页面中删除也会留在 Git 历史中。

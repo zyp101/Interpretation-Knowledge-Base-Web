@@ -4,50 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>全国主要农作物遥感解译知识库</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="national/leaflet/leaflet.css">
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2128;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#2e7d32;--amber:#f9a825;--gray:#bdbdbd;--accent:#58a6ff}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
-header{height:56px;display:flex;align-items:center;gap:18px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--border)}
-header h1{font-size:16px;font-weight:600;white-space:nowrap}
-.seasons{display:flex;gap:8px}
-.season-btn{background:var(--panel2);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:6px 16px;font-size:13px;cursor:pointer}
-.season-btn:hover{border-color:var(--accent)}
-.season-btn.active{background:#1f6feb;color:#fff;border-color:#1f6feb}
-.status{margin-left:auto;font-size:12px;color:var(--muted)}
-.main{display:flex;height:calc(100% - 56px)}
-.left{width:56%;position:relative;border-right:1px solid var(--border)}
-.right{width:44%;display:flex;flex-direction:column;background:var(--panel)}
-#map{width:100%;height:100%;background:#0d1117}
-.crumbs{position:absolute;top:12px;left:12px;z-index:500;display:flex;gap:6px;align-items:center;background:rgba(22,27,34,.92);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px}
+header{height:60px;display:flex;align-items:center;justify-content:center;position:relative;background:var(--panel);border-bottom:1px solid var(--border)}
+header h1{font-size:18px;font-weight:600;letter-spacing:1px}
+.status{position:absolute;right:20px;font-size:12px;color:var(--muted)}
+.demo-banner{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffcf6b;background:rgba(255,180,0,.10);border:1px solid rgba(255,190,80,.35);padding:1px 9px;border-radius:10px;white-space:nowrap}
+.main{display:flex;height:calc(100% - 60px)}
+.left{width:45%;display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.right{width:55%;display:flex;flex-direction:column;background:var(--panel)}
+#map-wrap{flex:1;position:relative;min-height:0}
+#map{width:100%;height:100%;background:#0d1117;cursor:grab}
+.area-label{background:rgba(13,17,23,.55)!important;border-radius:3px!important;border:0!important;box-shadow:none!important;color:#e6edf3!important;font-size:11px;font-weight:600;text-align:center;line-height:1.25;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 6px #000;pointer-events:none;padding:0}
+.area-label::before{display:none!important}
+.area-label .lbl-sub{display:block;font-size:9px;font-weight:400;color:#c9d1d9;opacity:.92}
+.area-label .lbl-inline{display:inline;font-size:8px;color:#8b949e;opacity:.9}
+.area-label.lbl-prov{font-size:9px;letter-spacing:0;background:rgba(13,17,23,.7)!important;padding:1px 3px!important}
+.prov-label-wrap{width:0;height:0;background:transparent!important;border:0!important}
+.prov-label-wrap>.area-label{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:auto;cursor:pointer;border:1px solid rgba(230,237,243,.28)!important}
+.prov-label-wrap>.area-label:hover{background:rgba(13,17,23,.95)!important;border-color:var(--accent)!important}
+.crumbs{position:absolute;top:14px;left:14px;right:14px;z-index:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(22,27,34,.94);border:1px solid var(--border);border-radius:6px;padding:7px 11px;font-size:12px}
 .crumb{color:var(--accent);cursor:pointer}
 .crumb.active{color:var(--text);font-weight:600;cursor:default}
-.navbtns{position:absolute;top:12px;right:12px;z-index:500;display:flex;gap:6px}
-.navbtns button{background:rgba(22,27,34,.92);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}
-.legend{position:absolute;bottom:16px;left:12px;z-index:500;background:rgba(22,27,34,.92);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:11px;line-height:1.9}
+.crumbs select,.crumbs input{background:var(--panel2);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:12px;padding:5px 8px}
+.crumbs select{max-width:150px}
+.crumbs input{flex:1;min-width:150px}
+.crumbs button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:5px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
+.crumbs button:hover{border-color:var(--accent)}
+.legend{position:absolute;bottom:16px;left:14px;z-index:500;background:rgba(22,27,34,.92);border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:11px;line-height:1.9}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.rhead{padding:12px 16px;border-bottom:1px solid var(--border)}
-.rhead h2{font-size:14px;margin-bottom:8px;display:flex;align-items:baseline;gap:8px}
-.seasonhint{font-size:11px;color:var(--amber);font-weight:400}
-.filters{display:flex;gap:8px}
-#crop-select{width:38%;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:7px 8px;font-size:12px}
-#crop-search{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:7px 10px;font-size:13px}
-#knowledge{flex:1;overflow-y:auto;padding:14px 16px}
+.nanhai-inset{position:absolute;right:14px;bottom:16px;width:112px;height:176px;z-index:500;background:#0d1117;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.nanhai-inset .nanhai-cap{position:absolute;top:0;left:0;right:0;z-index:600;text-align:center;font-size:9px;color:#c9d1d9;background:rgba(13,17,23,.85);padding:2px 0;pointer-events:none}
+.rhead{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center}
+.rhead h2{font-size:14px;white-space:nowrap}
+.rhead-hint{font-size:11px;color:var(--muted);margin-left:auto}
+#crop-search{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 11px;font-size:13px}
+#knowledge{flex:1;overflow-y:auto;padding:16px 18px}
 .empty{color:var(--muted);text-align:center;padding:48px 12px;line-height:1.8;font-size:13px}
-.okbar{font-size:12px;color:#8b949e;margin-bottom:12px}
-.notice{background:#3b2f00;border:1px solid #9e6a03;color:#f0d264;border-radius:6px;padding:9px 11px;font-size:12px;margin-bottom:12px;line-height:1.6}
-.card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.crop{font-size:15px;font-weight:600;color:#7ee787}
-.phase{font-size:12px;color:var(--muted)}
-.meta{font-size:11px;color:var(--muted);margin:5px 0 8px}
-.desc{font-size:13px;line-height:1.7;white-space:pre-wrap;color:#c9d1d9}
-.shots{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.shots img{width:132px;height:96px;object-fit:cover;border:1px solid var(--border);border-radius:4px;cursor:zoom-in;background:#000}
-.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;align-items:center;justify-content:center;cursor:zoom-out}
-.lightbox img{max-width:90vw;max-height:90vh;object-fit:contain}
 .sumtitle{font-size:14px;color:#7ee787;margin-bottom:6px}
 .hint,.subhead{font-size:11px;color:var(--muted);margin-bottom:10px}
 .subhead{margin-top:16px;margin-bottom:8px;border-top:1px solid var(--border);padding-top:10px}
@@ -58,51 +55,114 @@ header h1{font-size:16px;font-weight:600;white-space:nowrap}
 .county-row em.has{color:#7ee787}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .grid .county-row{margin-bottom:0}
+#crop-filter{max-width:180px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 9px;font-size:12px}
+/* 解译知识卡片：县名+代码标题、截图、对应时相影像、说明 */
+.card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card-title{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:9px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.county-title{font-size:14px;font-weight:600;color:#e6edf3}
+.crop-tag{font-size:12px;color:#7ee787;background:#17301f;border:1px solid #2c6b3a;border-radius:12px;padding:3px 10px;white-space:nowrap}
+.shots-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.shot-block{background:var(--bg);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.shot-block img{display:block;width:100%;aspect-ratio:1/1;object-fit:fill;cursor:zoom-in;background:#000}
+.shot-row{margin-bottom:12px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px}
+.shot-row-label{font-size:11px;color:#7ee787;margin-bottom:8px;padding-left:3px}
+.shot-seq{font-size:10px;color:#f0d58a;margin-bottom:3px}
+.shot-meta{padding:8px 9px;font-size:11px;line-height:1.6;border-top:1px solid var(--border)}
+.meta-line{color:var(--muted);word-break:break-all}
+.meta-line b{color:#9ecbff;font-weight:600}
+.meta-line.note{color:#b8c7d9;font-size:10.5px;margin-top:3px;padding-top:3px;border-top:1px dashed var(--border)}
+.meta-block{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:12px;line-height:1.7}
+.img-brief{display:inline-block;background:#1b2a3a;border:1px solid #2c4260;border-radius:4px;padding:3px 8px;margin:2px 5px 2px 0;white-space:nowrap}
+.img-more{color:var(--muted);font-size:11px;margin-left:4px}
+.desc-block{margin-top:10px;padding-top:9px;border-top:1px dashed #2a3138;font-size:13px;line-height:1.7}
+.desc-block>b{display:block;color:#7ee787;font-size:12px;margin-bottom:4px}
+.desc-block>div{white-space:pre-wrap;word-break:break-word}
+/* 物候信息：36旬阶段区间合并后按标签展示 */
+.pheno-block{margin-top:10px;padding:9px 11px;background:#111d2b;border:1px solid #2c4260;border-radius:6px}
+.pheno-head{font-size:11px;color:#9ecbff;margin-bottom:7px;display:flex;justify-content:space-between;gap:8px}
+.pheno-head span{color:var(--muted);font-weight:400}
+.pheno-list{display:flex;flex-wrap:wrap;gap:5px}
+.pheno-item{display:inline-block;font-size:10.5px;color:#c9d1d9;background:#1b2a3a;border:1px solid #2c4260;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.pheno-item b{color:#7ee787;margin-right:6px;font-weight:600}
+.pheno-block.none{background:transparent;border-style:dashed;color:var(--muted);font-size:10.5px;padding:6px 9px}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:2000;align-items:center;justify-content:center;cursor:zoom-out}
+.lightbox img{max-width:92vw;max-height:92vh;object-fit:contain}
 .nb-title{font-size:12px;color:var(--amber);margin:14px 0 8px;border-left:3px solid var(--amber);padding-left:8px}
-.card.nb{border-left:2px solid var(--amber)}
+.group-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;padding:7px 10px;background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;font-size:13px}
+.group-head span{font-weight:600;color:var(--text)}
+.group-head em{font-style:normal;color:var(--muted);font-size:11px}
+.notice{padding:9px 11px;background:#2a2418;border:1px solid #6b561f;border-radius:6px;color:#f0d58a;margin-bottom:12px}
 .more{font-size:11px;color:var(--muted);padding:4px 0 10px}
-@media(max-width:900px){.left,.right{width:50%}header h1{font-size:13px}.grid{grid-template-columns:1fr}}
+.render-progress{font-size:11px;color:var(--muted);margin-bottom:8px}
+/* 物候日历：横轴12月、纵轴作物，生育期色块；与右侧卡片联动高亮 */
+.pheno-panel{height:38%;min-height:200px;display:flex;flex-direction:column;background:var(--panel);position:relative}
+.pheno-panel.collapsed{height:34px;min-height:34px}
+.pheno-resizer{position:absolute;top:-3px;left:0;right:0;height:6px;cursor:ns-resize;z-index:10}
+.pheno-bar{padding:7px 11px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;font-size:12px;flex-shrink:0}
+.pheno-bar b{color:#7ee787;white-space:nowrap}
+.pheno-bar span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:11px}
+.pheno-bar button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;white-space:nowrap}
+.pheno-body{flex:1;overflow:auto;padding:8px 10px}
+.pheno-empty{color:var(--muted);font-size:11px;text-align:center;padding:24px 8px;line-height:1.7}
+.pc-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;padding:3px 4px;border-radius:4px;transition:background .12s}
+.pc-row.hl{background:#17301f;outline:1px solid #2c6b3a}
+.pc-label{width:88px;flex-shrink:0;font-size:11px;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.pc-row.hl .pc-label{color:#7ee787;font-weight:600}
+.pc-track{flex:1;display:grid;grid-template-columns:repeat(12,1fr);gap:1px;min-width:0}
+.pc-cell{height:14px;border-radius:2px;position:relative;cursor:default}
+.pc-months{display:flex;margin-left:94px;font-size:10px;color:var(--muted);margin-bottom:3px}
+.pc-months span{flex:1;text-align:center}
+.pc-dekad-row{display:flex;margin-left:94px;font-size:9px;color:var(--muted);margin-top:-1px;margin-bottom:3px}
+.pc-dekad-month{flex:1;display:flex}
+.pc-dekad-month i{flex:1;text-align:center;font-style:normal}
+.pc-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--muted);margin-bottom:7px}
+.pc-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}
+.pheno-tip{position:fixed;z-index:3000;display:none;pointer-events:none;background:rgba(22,27,34,.97);border:1px solid #58a6ff;border-radius:6px;padding:6px 10px;font-size:12px;line-height:1.5;color:#e6edf3;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap}
+.pheno-tip b{color:#7ee787;margin-right:8px}
+.pc-seg{cursor:crosshair}
+.card.hl-card{outline:2px solid #7ee787;background:#17301f}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}header h1{font-size:15px}.status{display:none}}
 </style>
 </head>
 <body>
 <header>
   <h1>全国主要农作物遥感解译知识库</h1>
-  <div class="seasons">
-    <button class="season-btn" data-season="夏粮">夏粮</button>
-    <button class="season-btn" data-season="早稻">早稻</button>
-    <button class="season-btn active" data-season="秋粮">秋粮</button>
-  </div>
+  <div class="demo-banner">合成示例模式 · 页面数据均为程序生成，非真实解译记录</div>
   <div class="status" id="status">加载中…</div>
 </header>
 <div class="main">
   <div class="left">
+    <div id="map-wrap">
     <div id="map"></div>
     <div class="crumbs">
       <span class="crumb active" id="crumb-province">全国</span><span>›</span>
       <span class="crumb" id="crumb-city">市</span><span>›</span>
       <span class="crumb" id="crumb-county">县</span>
+      <select id="crop-filter" title="按品种筛选"><option value="全部">全部品种</option></select>
+      <input id="crop-search" placeholder="搜索作物、县名或解译说明">
+      <button id="btn-back">返回上级</button><button id="btn-reset">全国</button>
     </div>
-    <div class="navbtns"><button id="btn-back">返回上级</button><button id="btn-reset">全国</button></div>
     <div class="legend">
-      <div><i style="background:var(--green)"></i>本县有数据</div>
-      <div><i style="background:var(--amber)"></i>接边县有数据</div>
-      <div><i style="background:var(--gray)"></i>暂无数据</div>
+      <div><i style="background:var(--green)"></i>有解译知识</div>
+      <div><i style="background:var(--gray)"></i>无解译知识</div>
       <div style="margin-top:6px;color:#8b949e;font-size:10px">行政区划边界来源：天地图</div>
+    </div>
+    <div class="nanhai-inset" id="nanhai-inset"><div class="nanhai-cap">南海诸岛</div></div>
+    </div>
+    <div class="pheno-panel" id="pheno-panel">
+      <div class="pheno-resizer" id="pheno-resizer" title="拖动调整高度"></div>
+      <div class="pheno-bar"><b>物候日历</b><span id="pheno-scope">—</span><button id="pheno-toggle" title="折叠/展开">收起</button></div>
+      <div class="pheno-body" id="pheno-body"></div>
     </div>
   </div>
   <div class="right">
-    <div class="rhead">
-      <h2>解译知识 <span id="season-hint" class="seasonhint"></span></h2>
-      <div class="filters">
-        <select id="crop-select"><option value="">全部作物</option></select>
-        <input id="crop-search" placeholder="搜索作物或解译说明">
-      </div>
-    </div>
+    <div class="rhead"><h2>解译知识</h2><span class="rhead-hint">按县汇总的解译标志与物候对照</span></div>
     <div id="knowledge"></div>
   </div>
 </div>
 <div class="lightbox" id="lightbox"><img id="lightbox-img"></div>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="national/leaflet/leaflet.js"></script>
+<script>if (typeof L === 'undefined') document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');</script>
 <script src="national/app.js"></script>
 </body>
 </html>
